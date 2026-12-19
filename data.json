@@ -7,16 +7,24 @@
     "today": "晴れ時々くもり、最高13℃。夜は雨で最低8℃、降水確率70％",
     "tomorrow": "雨、最高9℃／最低6℃、降水確率90％。今日より冷える",
     "url": "https://weather.com/jp/oita/city/oita/tenday",
-    "todayRain": "約5mm（夜）",
-    "tomorrowRain": "約8mm"
+    "todayRain": "降水確率70％・降雨量 約5mm（夜）",
+    "tomorrowRain": "降水確率90％・降雨量 約8mm",
+    "todayWeather": "晴れ時々くもり、夜は雨",
+    "todayTemp": "最高13℃／最低8℃",
+    "tomorrowWeather": "雨",
+    "tomorrowTemp": "最高9℃／最低6℃"
    },
    {
     "place": "大阪府門真市",
     "today": "くもり時々晴れ、最高13℃／最低7℃、降水確率30％",
     "tomorrow": "雨、最高9℃／最低6℃、降水確率80％",
     "url": "https://more.tenki.jp/zone/27223/",
-    "todayRain": "約1mm（夜遅く）",
-    "tomorrowRain": "約9mm"
+    "todayRain": "降水確率30％・降雨量 約1mm（夜遅く）",
+    "tomorrowRain": "降水確率80％・降雨量 約9mm",
+    "todayWeather": "くもり時々晴れ",
+    "todayTemp": "最高13℃／最低7℃",
+    "tomorrowWeather": "雨",
+    "tomorrowTemp": "最高9℃／最低6℃"
    }
   ]
  },

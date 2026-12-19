@@ -23,7 +23,9 @@ h2{font-size:15px;margin:0 0 12px;letter-spacing:.08em}
 .wgrid>div{padding:12px 10px;border-top:1px solid var(--line);line-height:1.6;display:flex;flex-direction:column}
 .wgrid .head{color:var(--sub);font-size:12px;font-weight:700;letter-spacing:.1em;border-top:0;padding-top:0}
 .wgrid .place{font-weight:700;font-size:15px}
-.rain{margin-top:auto;padding-top:8px;color:var(--accent2);font-weight:700;font-size:13px;white-space:nowrap}
+.rain{margin-top:auto;padding-top:8px;color:var(--accent2);font-weight:700;font-size:13px}
+.wcond{font-size:16px;font-weight:700;line-height:1.5}
+.wtemp{font-size:15px;color:var(--ink);line-height:1.5;margin-top:2px;white-space:nowrap}
 ol{margin:0;padding-left:22px;line-height:1.9}
 .cat{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--accent2);margin:16px 0 2px}
 .cat:first-of-type{margin-top:0}
@@ -42,9 +44,9 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
    return Object.entries(g).map(([cat,xs])=>`<div class="cat">${esc(cat)}</div>`+
      xs.map(x=>`<div class="item"><p>${esc(x.text)}</p>${src(x)}</div>`).join('')).join('')};
  const locs=d.weather.locations||[{place:'大分市',today:d.weather.today,tomorrow:d.weather.tomorrow}];
- const cell=(t,r)=>`<div><div>${esc(t)}</div>${r?`<div class="rain">🌧 降雨量 ${esc(r)}</div>`:''}</div>`;
+ const cell=(w,t,r,fb)=>`<div>${w?`<div class="wcond">${esc(w)}</div><div class="wtemp">${esc(t||'')}</div>`:`<div>${esc(fb||'')}</div>`}${r?`<div class="rain">🌧 ${esc(r)}</div>`:''}</div>`;
  const weather=`<div class="wgrid"><div class="head"></div><div class="head">今日</div><div class="head">明日</div>`+
-   locs.map(l=>`<div class="place">${esc(l.place)}${l.url?`<a class="src" href="${esc(l.url)}" target="_blank" rel="noopener">参考元 ↗</a>`:''}</div>${cell(l.today,l.todayRain)}${cell(l.tomorrow,l.tomorrowRain)}`).join('')+`</div>`;
+   locs.map(l=>`<div class="place">${esc(l.place)}${l.url?`<a class="src" href="${esc(l.url)}" target="_blank" rel="noopener">参考元 ↗</a>`:''}</div>${cell(l.todayWeather,l.todayTemp,l.todayRain,l.today)}${cell(l.tomorrowWeather,l.tomorrowTemp,l.tomorrowRain,l.tomorrow)}`).join('')+`</div>`;
  const events=(d.events&&d.events.length)?`<section><h2>🎪 週末の大分イベント</h2>${items(d.events)}</section>`:'';
  document.getElementById('app').innerHTML=`
  <section><h2>🌤️ 天気</h2>${weather}</section>
