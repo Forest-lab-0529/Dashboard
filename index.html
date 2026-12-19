@@ -17,6 +17,8 @@ h2{font-size:16px;margin:0 0 10px}.item{padding:8px 0;border-top:1px dashed var(
 .news .genre{background:var(--accent2)}p{margin:0;line-height:1.6;font-size:15px}
 .weather p{font-size:16px}.label{color:var(--sub);font-size:13px;font-weight:700}
 ul{margin:0;padding-left:20px;line-height:1.7}
+.src{display:inline-block;margin-top:6px;font-size:13px;color:#2b7fb8;text-decoration:none}.src:active{text-decoration:underline}
+.place{font-weight:700;margin:12px 0 4px}.place:first-of-type{margin-top:0}
 </style>
 </head>
 <body>
@@ -25,12 +27,15 @@ ul{margin:0;padding-left:20px;line-height:1.7}
 <script>
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
- document.getElementById('updated').textContent='更新：'+d.updatedAt+'（大分市）';
- const items=a=>a.map(x=>`<div class="item"><span class="genre">${esc(x.genre)}</span><p>${esc(x.text)}</p></div>`).join('');
+ document.getElementById('updated').textContent='更新：'+d.updatedAt;
+ const src=x=>x.url?`<a class="src" href="${esc(x.url)}" target="_blank" rel="noopener">参考元 ↗</a>`:'';
+ const items=a=>a.map(x=>`<div class="item"><span class="genre">${esc(x.genre)}</span><p>${esc(x.text)}</p>${src(x)}</div>`).join('');
+ const locs=d.weather.locations||[{place:'大分市',today:d.weather.today,tomorrow:d.weather.tomorrow}];
+ const weather=locs.map(l=>`<div class="place">📍 ${esc(l.place)}</div>
+  <p><span class="label">今日</span> ${esc(l.today)}</p>
+  <p><span class="label">明日</span> ${esc(l.tomorrow)}</p>${src(l)}`).join('');
  document.getElementById('app').innerHTML=`
- <section class="weather"><h2>🌤️ 大分市の天気</h2>
-  <p><span class="label">今日</span><br>${esc(d.weather.today)}</p>
-  <p style="margin-top:10px"><span class="label">明日</span><br>${esc(d.weather.tomorrow)}</p></section>
+ <section class="weather"><h2>🌤️ 天気</h2>${weather}</section>
  <section class="news"><h2>📰 ニュース</h2>${items(d.news)}</section>
  <section><h2>🎮 たけしの話題</h2>${items(d.topics)}</section>
  <section><h2>🍚 今夜の晩ごはん案（和風）</h2><ul>${d.dinner.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`;
