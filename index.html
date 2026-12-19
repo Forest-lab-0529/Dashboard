@@ -19,10 +19,13 @@ h2{font-size:15px;margin:0 0 12px;letter-spacing:.08em}
 .genre{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;color:#0a0a0c;background:var(--accent);border-radius:2px;padding:2px 8px;margin-bottom:6px}
 .news .genre{background:var(--accent2)}p{margin:0;line-height:1.65;font-size:15px}
 .src{display:inline-block;margin-top:6px;font-size:13px;color:var(--accent2);text-decoration:none}
-.wgrid{display:grid;grid-template-columns:92px 1fr 1fr;gap:0;font-size:14px}
-.wgrid>div{padding:10px 8px;border-top:1px solid var(--line);line-height:1.55}
-.wgrid .head{color:var(--sub);font-size:12px;font-weight:700;letter-spacing:.08em;border-top:0;padding-top:0}
-.wgrid .place{font-weight:700}
+.wcard{border:1px solid var(--line);border-radius:6px;padding:16px;margin-top:12px;background:#101014}
+.wcard:first-of-type{margin-top:0}
+.wplace{font-size:17px;font-weight:700;letter-spacing:.04em;margin-bottom:12px}
+.wrow{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.wday{display:inline-block;text-align:center;font-size:13px;font-weight:700;color:#0a0a0c;background:var(--accent2);border-radius:2px;padding:3px 0}
+.wday.tomorrow{background:var(--accent)}
+.wtext{font-size:16px;line-height:1.8}
 ol{margin:0;padding-left:22px;line-height:1.9}
 .cat{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--accent2);margin:16px 0 2px}
 .cat:first-of-type{margin-top:0}
@@ -41,8 +44,10 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
    return Object.entries(g).map(([cat,xs])=>`<div class="cat">${esc(cat)}</div>`+
      xs.map(x=>`<div class="item"><p>${esc(x.text)}</p>${src(x)}</div>`).join('')).join('')};
  const locs=d.weather.locations||[{place:'大分市',today:d.weather.today,tomorrow:d.weather.tomorrow}];
- const weather=`<div class="wgrid"><div class="head"></div><div class="head">今日</div><div class="head">明日</div>`+
-   locs.map(l=>`<div class="place">${esc(l.place)}${l.url?`<br><a class="src" href="${esc(l.url)}" target="_blank" rel="noopener">参考元 ↗</a>`:''}</div><div>${esc(l.today)}</div><div>${esc(l.tomorrow)}</div>`).join('')+`</div>`;
+ const weather=locs.map(l=>`<div class="wcard"><div class="wplace">📍 ${esc(l.place)}</div>
+   <div class="wrow"><span class="wday">今日</span><div class="wtext">${esc(l.today)}</div></div>
+   <div class="wrow"><span class="wday tomorrow">明日</span><div class="wtext">${esc(l.tomorrow)}</div></div>
+   ${src(l)}</div>`).join('');
  const events=(d.events&&d.events.length)?`<section><h2>🎪 週末の大分イベント</h2>${items(d.events)}</section>`:'';
  document.getElementById('app').innerHTML=`
  <section><h2>🌤️ 天気</h2>${weather}</section>
