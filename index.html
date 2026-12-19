@@ -4,21 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>たけし専用ダッシュボード</title>
-<meta name="theme-color" content="#fff7f0">
+<meta name="theme-color" content="#0a0a0c">
 <link rel="manifest" href="manifest.json">
 <style>
-:root{--bg:#fff7f0;--card:#fff;--ink:#3a2e2a;--sub:#8a7a72;--accent:#f28ba8;--accent2:#7ec8e3;--line:#f3e2d8}
+:root{--bg:#0a0a0c;--card:#141418;--ink:#f2f2f5;--sub:#9a9aa5;--accent:#ff5c8a;--accent2:#4cc9f0;--line:#26262e}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink)}
-header{padding:20px 16px 8px}h1{font-size:22px;margin:0}.updated{color:var(--sub);font-size:13px;margin-top:4px}
-main{padding:8px 16px 32px;display:grid;gap:14px;max-width:720px;margin:0 auto}
-section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-h2{font-size:16px;margin:0 0 10px}.item{padding:8px 0;border-top:1px dashed var(--line)}.item:first-of-type{border-top:0}
-.genre{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:2px 10px;margin-bottom:6px}
-.news .genre{background:var(--accent2)}p{margin:0;line-height:1.6;font-size:15px}
-.weather p{font-size:16px}.label{color:var(--sub);font-size:13px;font-weight:700}
-ul{margin:0;padding-left:20px;line-height:1.7}
-.src{display:inline-block;margin-top:6px;font-size:13px;color:#2b7fb8;text-decoration:none}.src:active{text-decoration:underline}
-.place{font-weight:700;margin:12px 0 4px}.place:first-of-type{margin-top:0}
+header{padding:22px 16px 10px;max-width:760px;margin:0 auto}
+h1{font-size:22px;margin:0;letter-spacing:.04em}h1::after{content:"";display:block;width:44px;height:3px;background:var(--accent);margin-top:8px}
+.updated{color:var(--sub);font-size:13px;margin-top:8px}
+main{padding:8px 16px 36px;display:grid;gap:14px;max-width:760px;margin:0 auto}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px}
+h2{font-size:15px;margin:0 0 12px;letter-spacing:.08em}
+.item{padding:10px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0;padding-top:2px}
+.genre{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;color:#0a0a0c;background:var(--accent);border-radius:2px;padding:2px 8px;margin-bottom:6px}
+.news .genre{background:var(--accent2)}p{margin:0;line-height:1.65;font-size:15px}
+.src{display:inline-block;margin-top:6px;font-size:13px;color:var(--accent2);text-decoration:none}
+.wgrid{display:grid;grid-template-columns:92px 1fr 1fr;gap:0;font-size:14px}
+.wgrid>div{padding:10px 8px;border-top:1px solid var(--line);line-height:1.55}
+.wgrid .head{color:var(--sub);font-size:12px;font-weight:700;letter-spacing:.08em;border-top:0;padding-top:0}
+.wgrid .place{font-weight:700}
+ol{margin:0;padding-left:22px;line-height:1.9}
+.cat{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--accent2);margin:16px 0 2px}
+.cat:first-of-type{margin-top:0}
 </style>
 </head>
 <body>
@@ -30,15 +37,19 @@ fetch('data.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  document.getElementById('updated').textContent='更新：'+d.updatedAt;
  const src=x=>x.url?`<a class="src" href="${esc(x.url)}" target="_blank" rel="noopener">参考元 ↗</a>`:'';
  const items=a=>a.map(x=>`<div class="item"><span class="genre">${esc(x.genre)}</span><p>${esc(x.text)}</p>${src(x)}</div>`).join('');
+ const grouped=a=>{const g={};a.forEach(x=>{(g[x.genre]=g[x.genre]||[]).push(x)});
+   return Object.entries(g).map(([cat,xs])=>`<div class="cat">${esc(cat)}</div>`+
+     xs.map(x=>`<div class="item"><p>${esc(x.text)}</p>${src(x)}</div>`).join('')).join('')};
  const locs=d.weather.locations||[{place:'大分市',today:d.weather.today,tomorrow:d.weather.tomorrow}];
- const weather=locs.map(l=>`<div class="place">📍 ${esc(l.place)}</div>
-  <p><span class="label">今日</span> ${esc(l.today)}</p>
-  <p><span class="label">明日</span> ${esc(l.tomorrow)}</p>${src(l)}`).join('');
+ const weather=`<div class="wgrid"><div class="head"></div><div class="head">今日</div><div class="head">明日</div>`+
+   locs.map(l=>`<div class="place">${esc(l.place)}${l.url?`<br><a class="src" href="${esc(l.url)}" target="_blank" rel="noopener">参考元 ↗</a>`:''}</div><div>${esc(l.today)}</div><div>${esc(l.tomorrow)}</div>`).join('')+`</div>`;
+ const events=(d.events&&d.events.length)?`<section><h2>🎪 週末の大分イベント</h2>${items(d.events)}</section>`:'';
  document.getElementById('app').innerHTML=`
- <section class="weather"><h2>🌤️ 天気</h2>${weather}</section>
- <section class="news"><h2>📰 ニュース</h2>${items(d.news)}</section>
+ <section><h2>🌤️ 天気</h2>${weather}</section>
+ <section class="news"><h2>📰 ニュース</h2>${grouped(d.news)}</section>
  <section><h2>🎮 たけしの話題</h2>${items(d.topics)}</section>
- <section><h2>🍚 今夜の晩ごはん案（和風）</h2><ul>${d.dinner.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`;
+ ${events}
+ <section><h2>🍚 今夜の晩ごはん案（和風）</h2><ol>${d.dinner.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>`;
 }).catch(()=>{document.getElementById('updated').textContent='データの読み込みに失敗しました';});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
